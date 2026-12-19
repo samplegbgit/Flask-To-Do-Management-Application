@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tasks{% endblock %}
+
+{% block content %}
+<div class="task-box">
+    <h2>Your Tasks</h2>
+
+    <form action="{{ url_for('tasks.add_tasks') }}" method="POST" class="task-form">
+        <input type="text" name="title" placeholder="Enter a new task..." required>
+        <button type="submit" class="btn">Add Task</button>
+    </form>
+
+    {% if tasks %}
+        <form action="{{ url_for('tasks.clear_tasks') }}" method="POST" class="clear-form">
+            <button type="submit" class="btn-delete" onclick="return confirm('Clear all tasks?')">Clear Tasks</button>
+        </form>
+
+        <table class="task-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Task</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <form action="{{ url_for('tasks.edit_task', task_id=task.id) }}" method="POST" class="edit-form">
+                            <input type="text" name="title" value="{{ task.title }}" required>
+                            <button type="submit" class="btn-small">Save</button>
+                        </form>
+                    </td>
+
+                    <td>
+                        <span class="badge {{ task.status|lower }}">{{ task.status }}</span>
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+                            <form action="{{ url_for('tasks.toggle_status', task_id=task.id) }}" method="POST">
+                                <button type="submit" class="btn-small">Next</button>
+                            </form>
+
+                            <form action="{{ url_for('tasks.delete_task', task_id=task.id) }}" method="POST" onsubmit="return confirm('Delete this task?')">
+                                <button type="submit" class="btn-delete">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty-message">No tasks yet. Add one above!</p>
+    {% endif %}
+</div>
+{% endblock %}
